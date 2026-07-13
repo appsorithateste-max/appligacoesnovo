@@ -98,7 +98,7 @@ const App = {
     Store.set('config', config);
     this.state.config = config;
     try { await API.saveConfig(config); }
-    catch (err) { this.toast('Salvo localmente. Sincroniza quando houver conexão.'); }
+    catch (err) { Store.queueCall('saveConfig', config); this.toast('Salvo localmente. Sincroniza quando houver conexão.'); }
     this.goTo('home');
     this.refreshHomeProgress();
   },
@@ -384,7 +384,9 @@ const App = {
     config.metaReunioes = Number(fd.get('metaReunioes'));
     Store.set('config', config);
     this.state.config = config;
-    this.toast('Configurações salvas.');
+    Store.queueCall('saveConfig', config);
+    Store.flushQueue();
+    this.toast('Configurações salvas. Sincronizando...');
     this.goTo('home');
     this.refreshHomeProgress();
   },
